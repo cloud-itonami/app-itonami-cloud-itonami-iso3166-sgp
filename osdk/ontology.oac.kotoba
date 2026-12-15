@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-sgp
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.sgpmarketentrycompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-sgp")
+  (:iri-base "https://itonami.cloud/ns/sgp-market-entry-compliance#")
+
+  (class :sgp-market-entry-compliance/ComplianceRegulation
+    (:extends [:kotoba/Resource])
+    (:implements [:sgp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sgp-market-entry-compliance/entityId)
+    (:required [:sgp-market-entry-compliance/entityId :sgp-market-entry-compliance/regulationId :sgp-market-entry-compliance/regulationName :sgp-market-entry-compliance/regulationCategory :sgp-market-entry-compliance/effectiveDate :sgp-market-entry-compliance/isEnforced :sgp-market-entry-compliance/sourceUrl])
+    (:invariant "Every MarketEntryApplication must have a corresponding ComplianceRegistryRecord with a verified uenNumber; absence triggers the sgp-entity-m")
+    (:meaning "Flagship invariant for the SGP domain — detects entities absent from the compliance registry."))
+
+  (class :sgp-market-entry-compliance/MarketEntryApplication
+    (:extends [:kotoba/Resource])
+    (:implements [:sgp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sgp-market-entry-compliance/entityId)
+    (:required [:sgp-market-entry-compliance/entityId :sgp-market-entry-compliance/applicationId :sgp-market-entry-compliance/applicantName :sgp-market-entry-compliance/uenNumber :sgp-market-entry-compliance/submissionDate :sgp-market-entry-compliance/isUenVerified :sgp-market-entry-compliance/reviewScore])
+    (:invariant "An application with isUenVerified=false must not advance to any ProcurementPhase beyond registration.")
+    (:meaning "Tax-compliance invariant — flags applications where the UEN has not been confirmed."))
+
+  (class :sgp-market-entry-compliance/CultureCatalogEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:sgp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sgp-market-entry-compliance/entityId)
+    (:required [:sgp-market-entry-compliance/entityId :sgp-market-entry-compliance/entryId :sgp-market-entry-compliance/entryName :sgp-market-entry-compliance/entryCategory :sgp-market-entry-compliance/iso3166Code :sgp-market-entry-compliance/retrievedAt :sgp-market-entry-compliance/sourceUrl])
+    (:invariant "Every CultureCatalogEntry must have a non-null sourceUrl and retrievedAt timestamp; entries without spec-basis (hasSpecBasis=false) must not")
+    (:meaning "Provenance invariant for the culture catalog — prevents fabrication of entries."))
+
+  (class :sgp-market-entry-compliance/ProcurementPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:sgp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sgp-market-entry-compliance/entityId)
+    (:required [:sgp-market-entry-compliance/entityId :sgp-market-entry-compliance/phaseId :sgp-market-entry-compliance/phaseName :sgp-market-entry-compliance/phaseOrder :sgp-market-entry-compliance/isTerminal :sgp-market-entry-compliance/startedAt])
+    (:invariant "All ComplianceRegulations linked to a GovernancePolicy must satisfy the policy's isMandatory constraint before any application can proceed.")
+    (:meaning "Enforces the market-entry compliance governor contract across linked regulations and policies."))
+
+  (class :sgp-market-entry-compliance/ComplianceRegistryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:sgp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sgp-market-entry-compliance/entityId)
+    (:required [:sgp-market-entry-compliance/entityId :sgp-market-entry-compliance/recordId :sgp-market-entry-compliance/entityName :sgp-market-entry-compliance/uenNumber :sgp-market-entry-compliance/registrationDate :sgp-market-entry-compliance/isSmeLeadSchemeEligible :sgp-market-entry-compliance/auditLedgerVersion])
+    (:invariant "The auditLedgerVersion on a ComplianceRegistryRecord must be monotonically increasing; no record may be deleted or mutated in place.")
+    (:meaning "Ensures the audit ledger remains append-only and version-consistent."))
+
+  (class :sgp-market-entry-compliance/GovernancePolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:sgp-market-entry-compliance/DomainGovernedArtifact])
+    (:primary-key :sgp-market-entry-compliance/entityId)
+    (:required [:sgp-market-entry-compliance/entityId :sgp-market-entry-compliance/policyId :sgp-market-entry-compliance/policyName :sgp-market-entry-compliance/policyType :sgp-market-entry-compliance/isMandatory :sgp-market-entry-compliance/lastUpdated])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A governance policy or contract rule enforced by the market-entry compliance governor."))
+
+  (relation :sgp-market-entry-compliance/applicationSubjectToRegulation
+    (:from :sgp-market-entry-compliance/MarketEntryApplication)
+    (:to :sgp-market-entry-compliance/ComplianceRegulation)
+    (:foreign-key :sgp-market-entry-compliance/entityId))
+
+  (relation :sgp-market-entry-compliance/applicationProgressesThroughPhase
+    (:from :sgp-market-entry-compliance/MarketEntryApplication)
+    (:to :sgp-market-entry-compliance/ProcurementPhase)
+    (:foreign-key :sgp-market-entry-compliance/entityId))
+
+  (relation :sgp-market-entry-compliance/registryRecordTracksApplication
+    (:from :sgp-market-entry-compliance/ComplianceRegistryRecord)
+    (:to :sgp-market-entry-compliance/MarketEntryApplication)
+    (:foreign-key :sgp-market-entry-compliance/entityId))
+
+  (relation :sgp-market-entry-compliance/policyGovernsRegulation
+    (:from :sgp-market-entry-compliance/GovernancePolicy)
+    (:to :sgp-market-entry-compliance/ComplianceRegulation)
+    (:foreign-key :sgp-market-entry-compliance/entityId))
+
+  (relation :sgp-market-entry-compliance/catalogEntryCitesSource
+    (:from :sgp-market-entry-compliance/CultureCatalogEntry)
+    (:to :sgp-market-entry-compliance/ComplianceRegulation)
+    (:foreign-key :sgp-market-entry-compliance/entityId))
+
+  (action :sgp-market-entry-compliance/verify-uen-number
+    (:target :sgp-market-entry-compliance/MarketEntryApplication)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Verifies the applicant's Unique Entity Number against the registry and updates the isUenVerified flag."))
+
+  (action :sgp-market-entry-compliance/advance-procurement-phase
+    (:target :sgp-market-entry-compliance/ProcurementPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions an application to the next procurement phase and records the startedAt timestamp."))
+
+  (action :sgp-market-entry-compliance/register-compliance-entity
+    (:target :sgp-market-entry-compliance/ComplianceRegistryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new compliance registry record for an entity and initializes the audit ledger."))
+
+  (action :sgp-market-entry-compliance/curate-culture-catalog-entry
+    (:target :sgp-market-entry-compliance/CultureCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds or updates a culture catalog entry with mandatory source-URL citation and retrievedAt provenance."))
+
+  (action :sgp-market-entry-compliance/enforce-governance-policy
+    (:target :sgp-market-entry-compliance/GovernancePolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies a governance policy to linked regulations and logs the enforcement event."))
+
+)

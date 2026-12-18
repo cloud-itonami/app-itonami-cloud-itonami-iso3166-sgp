@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MarketEntryApplication } from './MarketEntryApplication.js';
+import type { Iso3166SgpSchemeEntry } from './Iso3166SgpSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,33 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ComplianceRegistryRecord {
+export namespace Iso3166SgpReceipt {
   export type PropertyKeys =
-    | 'auditLedgerVersion'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
-    | 'entityName'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSmeLeadSchemeEligible'
-    | 'recordId'
-    | 'registrationDate'
-    | 'uenNumber'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly applications: MarketEntryApplication.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166SgpSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuditLedgerVersion'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly auditLedgerVersion: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -57,18 +58,6 @@ export namespace ComplianceRegistryRecord {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
-     *   display name: 'EntityName'
-     */
-    readonly entityName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,27 +70,39 @@ export namespace ComplianceRegistryRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsSmeLeadSchemeEligible'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSmeLeadSchemeEligible: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordId'
+     *   display name: 'ReceiptId'
      */
-    readonly recordId: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'RegistrationDate'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly registrationDate: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UenNumber'
+     *   display name: 'RootCid'
      */
-    readonly uenNumber: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -114,38 +115,44 @@ export namespace ComplianceRegistryRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ComplianceRegistryRecord, ComplianceRegistryRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166SgpReceipt, Iso3166SgpReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ComplianceRegistryRecord.Props = keyof ComplianceRegistryRecord.Props,
-  > = $Osdk.Instance<ComplianceRegistryRecord, OPTIONS, K>;
+    K extends keyof Iso3166SgpReceipt.Props = keyof Iso3166SgpReceipt.Props,
+  > = $Osdk.Instance<Iso3166SgpReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ComplianceRegistryRecord.Props = keyof ComplianceRegistryRecord.Props,
+    K extends keyof Iso3166SgpReceipt.Props = keyof Iso3166SgpReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ComplianceRegistryRecord extends $ObjectTypeDefinition {
+export interface Iso3166SgpReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ComplianceRegistryRecord';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Iso3166SgpReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ComplianceRegistryRecord.ObjectSet;
-    props: ComplianceRegistryRecord.Props;
-    linksType: ComplianceRegistryRecord.Links;
-    strictProps: ComplianceRegistryRecord.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'ComplianceRegistryRecord';
-    description: 'A persistent record in the compliance registry tracking entity status, obligations, and audit history.';
-    displayName: 'Compliance Registry Record';
+    objectSet: Iso3166SgpReceipt.ObjectSet;
+    props: Iso3166SgpReceipt.Props;
+    linksType: Iso3166SgpReceipt.Links;
+    strictProps: Iso3166SgpReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166SgpReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-SGP.';
+    displayName: 'ISO3166-SGP Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -153,24 +160,24 @@ export interface ComplianceRegistryRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      applications: $ObjectMetadata.Link<MarketEntryApplication, true>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166SgpSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AuditLedgerVersion'
+       *   display name: 'CanonicalTargetId'
        */
-      auditLedgerVersion: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,18 +193,6 @@ export interface ComplianceRegistryRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EntityName'
-       */
-      entityName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,27 +205,39 @@ export interface ComplianceRegistryRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSmeLeadSchemeEligible'
+       *   display name: 'OntologyVerificationState'
        */
-      isSmeLeadSchemeEligible: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordId'
+       *   display name: 'ReceiptId'
        */
-      recordId: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RegistrationDate'
+       *   display name: 'RepositoryAnchorId'
        */
-      registrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UenNumber'
+       *   display name: 'RootCid'
        */
-      uenNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -243,22 +250,28 @@ export interface ComplianceRegistryRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ComplianceRegistryRecord';
+    rid: 'ri.Iso3166SgpReceipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ComplianceRegistryRecord = {
+export const Iso3166SgpReceipt = {
   type: 'object',
-  apiName: 'ComplianceRegistryRecord',
+  apiName: 'Iso3166SgpReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ComplianceRegistryRecord',
+    rid: 'ri.Iso3166SgpReceipt',
   },
-} satisfies ComplianceRegistryRecord & { internalDoNotUseMetadata: { rid: string } } as ComplianceRegistryRecord;
+} satisfies Iso3166SgpReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166SgpReceipt;
